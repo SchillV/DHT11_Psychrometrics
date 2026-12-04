@@ -104,10 +104,10 @@ Conceptually, this experiment is very simple: find a way to gradually bring up t
 The sensor was held in two boxes: a smaller plastic box, in order to act as the sealed environment, which was then placed in a black cardboard box, in order to maximise the amount of heating received by the sun. It's not an ideal setup, to be fair, but it's the best setup with what I had available at the moment.
 
 <p align="center">
-  <img src="images/fig0_setup.png" alt="ESP32 web interface">
+  <img src="images/fig0_setup_en.png" alt="Experimental Setup">
+  <i>Figure 0. The experimental setup.</i>
 </p>
 
-*Figure 0. The experimental setup.*
 
 ### The Heat Source
 
@@ -126,10 +126,9 @@ In order to record everything, I used the ESP32 development board. It's a lightw
 The board reads the sensor every 2 seconds (the fastest the DHT11's communication protocol allows) and keeps every reading in its RAM. The page it serves on port 80 shows the current temperature and humidity and refreshes itself every 5 seconds, and the `/csv` route returns the whole log as a downloadable file with three columns: `time_s`, `temperature_c` and `humidity_pct`.
 
 <p align="center">
-  <img src="images/fig1_web_ui.png" alt="ESP32 web interface" width="340">
+  <img src="images/fig1_web_ui.png" alt="ESP32 web interface">
+  <i>Figure 1. The web interface served by the ESP32, reachable from any device on the local WiFi network. It shows the current temperature and humidity, the number of readings, and a direct CSV download link.</i>
 </p>
-
-*Figure 1. The web interface served by the ESP32, reachable from any device on the local WiFi network. It shows the current temperature and humidity, the number of readings, and a direct CSV download link.*
 
 ### The Three Sessions
 
@@ -142,10 +141,9 @@ I ran the experiment three times, tweaking the setup after each run. In the desc
 **Session 3 (Run 3).** To rule out the ESP32 warming up the sensor, I moved the board outside the plastic box. Only the DHT11 (with its data cable) stayed inside, and the plastic box went back into the cardboard box. The temperature rose from 24.8 °C to 35.0 °C over about 33 minutes, and the jumps came back: three of them, at about 34.5 °C (t ≈ 17.2, 25.4 and 27.9 min), each with ΔT = ±2.9 °C and ΔRH = ∓2.0 %. Clean data analysed: 2.0–10.0 min (240 readings), 25–32 °C.
 
 <p align="center">
-  <img src="images/fig2_run3_setup.png" alt="Session 3 setup" width="520">
+  <img src="images/fig2_run3_setup.png" alt="Session 3 setup">
+  <i>Figure 2. Session 3 configuration: the ESP32 sits outside the plastic box to remove the board's thermal influence on the sensor. The plastic box stays inside the black cardboard box.</i>
 </p>
-
-*Figure 2. Session 3 configuration: the ESP32 sits outside the plastic box to remove the board's thermal influence on the sensor. The plastic box stays inside the black cardboard box.*
 
 ### The Statistical Analysis
 The analysis includes:
@@ -167,9 +165,10 @@ In the tables, the residual is measured minus theoretical humidity, so a positiv
 
 The first run gave me 153 readings between 27.7 and 34.9 °C. The temperature climbed steadily and the relative humidity fell along with it, which is the direction the theory says it should go.
 
-![Run 1 results](plots/en/exp1/07_summary_panel.png)
-
-*Figure 3. Session 1 results: temperature and humidity over time (top), RH vs. temperature with linear regression and theoretical curve (bottom left), Bland–Altman plot (bottom right).*
+<p align="center">
+  <img src="plots/en/exp1/07_summary_panel.png" alt="Session 1 Results">
+  <i>Figure 3. Session 1 results: temperature and humidity over time (top), RH vs. temperature with linear regression and theoretical curve (bottom left), Bland–Altman plot (bottom right).</i>
+</p>
 
 | Indicator | Session 1 | Theoretical value / threshold |
 |---|---|---|
@@ -192,9 +191,10 @@ Time to translate those numbers. An R² of 0.9534 means the readings sit very cl
 
 Session 2 is the cleanest dataset of the whole study, and the one I trust the most. This time the box was sealed properly, so the warm-up was slower and smoother, and I got 195 clean readings between 28 and 35 °C.
 
-![Run 2 results](plots/en/exp2/07_summary_panel.png)
-
-*Figure 4. Session 2 results. Temperature rises more slowly and evenly than in Session 1, reflecting the better thermal insulation of the double box. The disturbance at t ≈ 12.3 min shows up as a discontinuous jump.*
+<p align="center">
+  <img src="plots/en/exp2/07_summary_panel.png" alt="Session 2 Results">
+  <i>Figure 4. Session 2 results. Temperature rises more slowly and evenly than in Session 1, reflecting the better thermal insulation of the double box. The disturbance at t ≈ 12.3 min shows up as a discontinuous jump.</i>
+</p>
 
 | Indicator | Session 2 | Theoretical value / threshold |
 |---|---|---|
@@ -217,9 +217,10 @@ Same story as Session 1, only more pronounced: a very good straight-line fit (R�
 
 This run had two jobs: to check whether the ESP32 was warming up the sensor, and to find out what causes the sudden jumps that showed up around 34.5 °C in every earlier session.
 
-![Run 3 results](plots/en/exp3/07_summary_panel.png)
-
-*Figure 5. Session 3 results. The clean phase (0–8 min after truncation) gives R² = 0.028, explained by the narrow temperature range and the sensor's 1 % resolution. The triple disturbances in the equilibrium phase (t > 10 min) appear as repeated rectangular jumps.*
+<p align="center">
+  <img src="plots/en/exp3/07_summary_panel.png" alt="Session 3 Results">
+  <i>Figure 5. Session 3 results. The clean phase (0–8 min after truncation) gives R² = 0.028, explained by the narrow temperature range and the sensor's 1 % resolution. The triple disturbances in the equilibrium phase (t > 10 min) appear as repeated rectangular jumps.</i>
+</p>
 
 The warm-up (the clean phase in the figure) has a very poor straight-line fit, for the reasons in the caption. The interesting part comes afterwards, and it's honestly the most important result of this whole experiment. Once the box reached thermal equilibrium and the temperature hovered around 34–35 °C, an automatic detector found three identical sudden jumps:
 
@@ -235,17 +236,19 @@ Look at how regular they are: always the same size (±2.9 °C and ±2.0 % RH), b
 
 To double-check that these really are glitches, I removed them by adding up the offsets (the last column of the table) and applying them to the data. The signal becomes continuous again and agrees much better with the theory:
 
-![Original vs corrected data](plots/en/exp3/09_artifact_correction_comparison.png)
-
-*Figure 6. Session 3: original vs. corrected data. Correcting with the cumulative offset restores the continuity of the signal and improves agreement with theory (R² goes from 0.028 to 0.662, Pearson r from +0.168 to −0.814).*
+<p align="center">
+  <img src="plots/en/exp3/09_artifact_correction_comparison.png" alt="Artifact Correction">
+  <i>Figure 6. Session 3: original vs. corrected data. Correcting with the cumulative offset restores the continuity of the signal and improves agreement with theory (R² goes from 0.028 to 0.662, Pearson r from +0.168 to −0.814).</i>
+</p>
 
 As for the ESP32 question, the answer is in the next section.
 
 ### Comparing the Sessions
 
-![Cross-session comparison](plots/en/exp1/08_cross_run_comparison.png)
-
-*Figure 7. Comparison across sessions: residuals against the theoretical prediction for the three sessions, with mean-bias lines. Session 1 (blue) has the smallest bias and the smallest variance.*
+<p align="center">
+  <img src="plots/en/exp1/08_cross_run_comparison.png" alt="Cross Run Comparison">
+  <i>Figure 7. Comparison across sessions: residuals against the theoretical prediction for the three sessions, with mean-bias lines. Session 1 (blue) has the smallest bias and the smallest variance.</i>
+</p>
 
 | Indicator | Session 1 | Session 2 | Session 3 |
 |---|---|---|---|

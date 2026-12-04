@@ -104,10 +104,9 @@ Conceptual, experimentul este foarte simplu: găsim o metodă de a crește trept
 Senzorul a fost amplasat în două cutii: o cutie mai mică, din plastic, care servea drept mediu sigilat, așezată apoi într-o cutie neagră de carton, pentru a maximiza încălzirea produsă de soare. Nu este un montaj ideal, să fim sinceri, dar este cea mai bună variantă pe care am putut-o realiza cu materialele pe care le aveam la dispoziție atunci.
 
 <p align="center">
-  <img src="images/fig0_setup.png" alt="ESP32 web interface">
+  <img src="images/fig0_setup_ro.png" alt="Configuratie Experimentala">
+  <i>Figura 0. Configurația experimentală.</i>
 </p>
-
-*Figura 0. Configurația experimentală.*
 
 ### Sursa de căldură
 
@@ -126,10 +125,9 @@ Pentru a înregistra toate datele, am folosit placa de dezvoltare ESP32. Este o 
 Placa citește senzorul la fiecare 2 secunde (cel mai scurt interval permis de protocolul de comunicație al DHT11) și păstrează fiecare citire în memoria RAM. Pagina servită pe portul 80 afișează temperatura și umiditatea curente și se reîmprospătează automat la fiecare 5 secunde, iar ruta `/csv` returnează întregul jurnal sub forma unui fișier descărcabil, cu trei coloane: `time_s`, `temperature_c` și `humidity_pct`.
 
 <p align="center">
-  <img src="images/fig1_web_ui.png" alt="Interfața web a ESP32" width="340">
+  <img src="images/fig1_web_ui.png" alt="Interfața web a ESP32">
+  <i>Figura 1. Interfața web furnizată de ESP32, accesibilă de pe orice dispozitiv conectat la rețeaua Wi-Fi locală. Afișează temperatura și umiditatea curente, numărul de citiri și un link direct pentru descărcarea fișierului CSV.</i>
 </p>
-
-*Figura 1. Interfața web furnizată de ESP32, accesibilă de pe orice dispozitiv conectat la rețeaua Wi-Fi locală. Afișează temperatura și umiditatea curente, numărul de citiri și un link direct pentru descărcarea fișierului CSV.*
 
 ### Cele trei sesiuni
 
@@ -142,10 +140,9 @@ Am efectuat experimentul de trei ori, ajustând montajul după fiecare rulare. �
 **Sesiunea 3 (Run 3).** Pentru a exclude posibilitatea ca ESP32 să încălzească senzorul, am mutat placa în afara cutiei de plastic. În interior a rămas doar DHT11 (împreună cu cablul de date), iar cutia de plastic a fost pusă din nou în cutia de carton. Temperatura a crescut de la 24,8 °C la 35,0 °C în aproximativ 33 de minute, iar salturile au reapărut: trei, la aproximativ 34,5 °C (t ≈ 17,2; 25,4 și 27,9 min), fiecare cu ΔT = ±2,9 °C și ΔUR = ∓2,0 %. Date curate analizate: 2,0–10,0 min (240 de citiri), 25–32 °C.
 
 <p align="center">
-  <img src="images/fig2_run3_setup.png" alt="Configurația Sesiunii 3" width="520">
+  <img src="images/fig2_run3_setup.png" alt="Configurația Sesiunii 3">
+  <i>Figura 2. Configurația Sesiunii 3: placa ESP32 se află în afara cutiei de plastic, pentru a elimina influența termică a plăcii asupra senzorului. Cutia de plastic rămâne în interiorul cutiei negre de carton.</i>
 </p>
-
-*Figura 2. Configurația Sesiunii 3: placa ESP32 se află în afara cutiei de plastic, pentru a elimina influența termică a plăcii asupra senzorului. Cutia de plastic rămâne în interiorul cutiei negre de carton.*
 
 ### Analiza statistică
 
@@ -168,9 +165,10 @@ Cele trei figuri-sumar de mai jos (Figurile 3, 4 și 5) au aceeași structură. 
 
 Prima rulare mi-a oferit 153 de citiri între 27,7 și 34,9 °C. Temperatura a crescut constant, iar umiditatea relativă a scăzut odată cu ea, exact în direcția prezisă de teorie.
 
-![Rezultatele Sesiunii 1](plots/ro/exp1/07_summary_panel.png)
-
-*Figura 3. Rezultatele Sesiunii 1: evoluția temperaturii și umidității în timp (sus), UR în funcție de temperatură, cu regresie liniară și curbă teoretică (jos stânga), grafic Bland–Altman (jos dreapta).*
+<p align="center">
+  <img src="plots/ro/exp1/07_summary_panel.png" alt="Rezultate Sesiune 1">
+  <i>Figura 3. Rezultatele Sesiunii 1: evoluția temperaturii și umidității în timp (sus), UR în funcție de temperatură, cu regresie liniară și curbă teoretică (jos stânga), grafic Bland–Altman (jos dreapta).</i>
+</p>
 
 | Indicator | Sesiunea 1 | Valoare teoretică / prag |
 |---|---|---|
@@ -193,9 +191,10 @@ Să traducem cifrele acestea în limbaj obișnuit. Un R² de 0,9534 înseamnă c
 
 Sesiunea 2 este cel mai curat set de date din întregul studiu și cel în care am cea mai mare încredere. De data aceasta, cutia a fost sigilată corespunzător, așa că încălzirea a fost mai lentă și mai uniformă, iar eu am obținut 195 de citiri curate între 28 și 35 °C.
 
-![Rezultatele Sesiunii 2](plots/ro/exp2/07_summary_panel.png)
-
-*Figura 4. Rezultatele Sesiunii 2. Temperatura crește mai lent și mai uniform decât în Sesiunea 1, ceea ce reflectă izolarea termică mai bună oferită de sistemul cu două cutii. Perturbația de la t ≈ 12,3 min apare sub forma unui salt discontinuu.*
+<p align="center">
+  <img src="plots/ro/exp2/07_summary_panel.png" alt="Rezultate Sesiune 2">
+  <i>Figura 4. Rezultatele Sesiunii 2. Temperatura crește mai lent și mai uniform decât în Sesiunea 1, ceea ce reflectă izolarea termică mai bună oferită de sistemul cu două cutii. Perturbația de la t ≈ 12,3 min apare sub forma unui salt discontinuu.</i>
+</p>
 
 | Indicator | Sesiunea 2 | Valoare teoretică / prag |
 |---|---|---|
@@ -218,9 +217,10 @@ Aceeași poveste ca în Sesiunea 1, doar că mai pronunțată: o potrivire foart
 
 Această rulare a avut două obiective: să verific dacă ESP32 încălzea senzorul și să aflu ce provoacă salturile bruște care au apărut în jurul valorii de 34,5 °C în fiecare dintre sesiunile anterioare.
 
-![Rezultatele Sesiunii 3](plots/ro/exp3/07_summary_panel.png)
-
-*Figura 5. Rezultatele Sesiunii 3. Faza curată (0–8 min după trunchiere) are R² = 0,028, valoare explicată de intervalul restrâns de temperatură și de rezoluția de 1 % a senzorului. Cele trei perturbații din faza de echilibru (t > 10 min) apar sub forma unor salturi rectangulare repetate.*
+<p align="center">
+  <img src="plots/ro/exp3/07_summary_panel.png" alt="Rezultate Sesiune 3">
+  <i>Figura 5. Rezultatele Sesiunii 3. Faza curată (0–8 min după trunchiere) are R² = 0,028, valoare explicată de intervalul restrâns de temperatură și de rezoluția de 1 % a senzorului. Cele trei perturbații din faza de echilibru (t > 10 min) apar sub forma unor salturi rectangulare repetate.</i>
+</p>
 
 Încălzirea (faza curată din figură) are o potrivire foarte slabă cu o dreaptă, din motivele menționate în descrierea figurii. Partea interesantă urmează după aceea și, sincer, este cel mai important rezultat al întregului experiment. După ce cutia a ajuns la echilibru termic, iar temperatura s-a menținut în jurul valorii de 34–35 °C, un detector automat a identificat trei salturi bruște identice:
 
@@ -236,17 +236,19 @@ Uitați-vă cât de regulate sunt: au mereu aceeași amplitudine (±2,9 °C și 
 
 Pentru a verifica suplimentar că acestea sunt într-adevăr anomalii, le-am eliminat însumând corecțiile (ultima coloană din tabel) și aplicându-le asupra datelor. Semnalul devine din nou continuu și se potrivește mult mai bine cu teoria:
 
-![Date originale vs. corectate](plots/ro/exp3/09_artifact_correction_comparison.png)
-
-*Figura 6. Sesiunea 3: comparație între datele originale și cele corectate. Corecția prin aplicarea corecției cumulative restabilește continuitatea semnalului și îmbunătățește concordanța cu teoria (R² crește de la 0,028 la 0,662, iar Pearson r de la +0,168 la −0,814).*
+<p align="center">
+  <img src="plots/ro/exp3/09_artifact_correction_comparison.png" alt="Corectare Artefacte Sesiune 3">
+  <i>Figura 6. Sesiunea 3: comparație între datele originale și cele corectate. Corecția prin aplicarea corecției cumulative restabilește continuitatea semnalului și îmbunătățește concordanța cu teoria (R² crește de la 0,028 la 0,662, iar Pearson r de la +0,168 la −0,814).</i>
+</p>
 
 În ceea ce privește întrebarea despre ESP32, răspunsul se află în secțiunea următoare.
 
 ### Compararea sesiunilor
 
-![Comparația dintre sesiuni](plots/ro/exp1/08_cross_run_comparison.png)
-
-*Figura 7. Comparație între sesiuni: reziduurile față de predicția teoretică pentru cele trei sesiuni, împreună cu liniile care indică eroarea sistematică medie. Sesiunea 1 (albastru) are cea mai mică eroare sistematică și cea mai mică variație.*
+<p align="center">
+  <img src="plots/ro/exp1/08_cross_run_comparison.png" alt="Comparatia dintre Sesiuni">
+  <i>Figura 7. Comparație între sesiuni: reziduurile față de predicția teoretică pentru cele trei sesiuni, împreună cu liniile care indică eroarea sistematică medie. Sesiunea 1 (albastru) are cea mai mică eroare sistematică și cea mai mică variație.</i>
+</p>
 
 | Indicator | Sesiunea 1 | Sesiunea 2 | Sesiunea 3 |
 |---|---|---|---|
