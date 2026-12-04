@@ -4,6 +4,33 @@
 
 Cât de bine respectă legile fizicii un senzor de temperatură și umiditate DHT11 care costă sub 2 USD? Am testat acuratețea acestui senzor DHT11 folosind o placă ESP32 și nimic mai mult decât o cutie de pantofi, puterea soarelui și un strop de data science. La 2 USD, senzorul este destul de precis, deși are un defect despre care vom vorbi mai jos.
 
+<details>
+<summary><b>Cuprins</b></summary>
+
+- [TL;DR (pe scurt)](#tldr-pe-scurt)
+- [Conținutul repository-ului](#conținutul-repository-ului)
+- [Ce este relația psihrometrică?](#ce-este-relația-psihrometrică)
+- [Senzorul (DHT11)](#senzorul-dht11)
+- [Experimentul (metodologie și echipamente)](#experimentul-metodologie-și-echipamente)
+  - [Montajul](#montajul)
+  - [Sursa de căldură](#sursa-de-căldură)
+  - [Programul](#programul)
+  - [Datele](#datele)
+  - [Cele trei sesiuni](#cele-trei-sesiuni)
+  - [Analiza statistică](#analiza-statistică)
+- [Rezultatele](#rezultatele)
+  - [Sesiunea 1 (Run 1)](#sesiunea-1-run-1)
+  - [Sesiunea 2 (Run 2): sesiunea principală](#sesiunea-2-run-2-sesiunea-principală)
+  - [Sesiunea 3 (Run 3): placa și salturile misterioase](#sesiunea-3-run-3-placa-și-salturile-misterioase)
+  - [Compararea sesiunilor](#compararea-sesiunilor)
+- [Limitări](#limitări)
+- [Concluzii](#concluzii)
+  - [Direcții viitoare](#direcții-viitoare)
+- [Referințe](#referințe)
+- [Mențiuni](#mențiuni)
+
+</details>
+
 ## TL;DR (pe scurt)
 
 - DHT11 urmărește foarte bine tendința teoretică (R² ≈ 0,95 în Sesiunile 1 și 2), dar **indică sistematic valori prea mari**: reziduul mediu este de +3,38 % UR (Sesiunea 1) și +5,80 % UR (Sesiunea 2), iar limitele de concordanță Bland–Altman sunt integral peste zero.
@@ -27,17 +54,17 @@ Cât de bine respectă legile fizicii un senzor de temperatură și umiditate DH
 
 Pe scurt, relația psihrometrică descrie legătura dintre _umiditate_ și _temperatură_.
 
-Aerul conține întotdeauna o anumită cantitate de vapori de apă, dar există o limită a cantității pe care o poate reține, iar această limită depinde foarte mult de temperatură: aerul cald poate reține mult mai mulți vapori decât cel rece. Limita se numește *presiunea de saturație a vaporilor*, $e_{sat}(T)$, și crește exponențial odată cu temperatura (aceasta este relația Clausius–Clapeyron, dedusă riguros în [3]). Ceea ce raportează un senzor de umiditate este umiditatea *relativă* (UR): cantitatea de vapori aflată efectiv în aer ($e$), exprimată ca procent din acea limită:
+Aerul conține întotdeauna o anumită cantitate de vapori de apă, dar există o limită a cantității pe care o poate reține, iar această limită depinde foarte mult de temperatură: aerul cald poate reține mult mai mulți vapori decât cel rece. Limita se numește *presiunea de saturație a vaporilor*, $e_{sat}(T)$, și crește exponențial odată cu temperatura (aceasta este relația Clausius–Clapeyron, dedusă riguros în [[3](#ref-3)]). Ceea ce raportează un senzor de umiditate este umiditatea *relativă* (UR): cantitatea de vapori aflată efectiv în aer ($e$), exprimată ca procent din acea limită:
 
 $$
 \mathrm{UR} = 100 \cdot \frac{e}{e_{sat}(T)} \quad [\%]
 $$
 
-Acum imaginați-vă o cutie sigilată. Nu intră și nu iese umezeală, așa că $e$ rămâne constant, dar, pe măsură ce cutia se încălzește, limita $e_{sat}(T)$ crește rapid. Aerul conține exact aceeași cantitate de apă ca înainte, dar ar putea reține mult mai multă, așa că ajunge să fie „mai gol”. Nu există o formulă exactă și simplă pentru $e_{sat}(T)$, astfel că, în practică, valoarea se calculează folosind aproximații empirice. Ecuațiile lui Buck [2], formula Magnus în forma îmbunătățită de Alduchov și Eskridge [1] și ecuația Tetens, folosită mai jos, sunt metode cunoscute, iar toate se abat cu aproximativ cel mult 0,3 % de la valoarea exactă în intervalul 0–50 °C.
+Acum imaginați-vă o cutie sigilată. Nu intră și nu iese umezeală, așa că $e$ rămâne constant, dar, pe măsură ce cutia se încălzește, limita $e_{sat}(T)$ crește rapid. Aerul conține exact aceeași cantitate de apă ca înainte, dar ar putea reține mult mai multă, așa că ajunge să fie „mai gol”. Nu există o formulă exactă și simplă pentru $e_{sat}(T)$, astfel că, în practică, valoarea se calculează folosind aproximații empirice. Ecuațiile lui Buck [[2](#ref-2)], formula Magnus în forma îmbunătățită de Alduchov și Eskridge [[1](#ref-1)] și ecuația Tetens, folosită mai jos, sunt metode cunoscute, iar toate se abat cu aproximativ cel mult 0,3 % de la valoarea exactă în intervalul 0–50 °C.
 
 Cu alte cuvinte, pe măsură ce temperatura crește, umiditatea relativă măsurată ar trebui să scadă.
 
-Valoarea teoretică de referință presupune conservarea umidității absolute în camera sigilată. Presiunea de saturație a vaporilor de apă la temperatura *T* (°C) este calculată cu ecuația Tetens [12], în forma prezentată de Murray [11] (rescrisă aici pentru T exprimată în °C):
+Valoarea teoretică de referință presupune conservarea umidității absolute în camera sigilată. Presiunea de saturație a vaporilor de apă la temperatura *T* (°C) este calculată cu ecuația Tetens [[12](#ref-12)], în forma prezentată de Murray [[11](#ref-11)] (rescrisă aici pentru T exprimată în °C):
 
 $$
 e_{sat}(T) = 6.1078 \cdot \exp\left(\frac{17.27\,T}{T + 237.3}\right) \quad [\mathrm{hPa}]
@@ -76,7 +103,9 @@ Conceptual, experimentul este foarte simplu: găsim o metodă de a crește trept
 
 Senzorul a fost amplasat în două cutii: o cutie mai mică, din plastic, care servea drept mediu sigilat, așezată apoi într-o cutie neagră de carton, pentru a maximiza încălzirea produsă de soare. Nu este un montaj ideal, să fim sinceri, dar este cea mai bună variantă pe care am putut-o realiza cu materialele pe care le aveam la dispoziție atunci.
 
-![Configurația experimentală](images/fig0_setup.png)
+<p align="center">
+  <img src="images/fig0_setup.png" alt="ESP32 web interface">
+</p>
 
 *Figura 0. Configurația experimentală.*
 
@@ -126,7 +155,7 @@ Analiza include:
 - coeficientul de corelație Pearson (*r*), împreună cu valoarea p asociată;
 - RMSE (eroarea medie pătratică) a măsurătorilor față de curba teoretică, exprimată procentual;
 - un test t pentru un singur eșantion, aplicat reziduurilor, cu H₀: μ<sub>reziduu</sub> = 0, pentru a verifica existența unei erori sistematice;
-- analiza Bland–Altman [4, 5] a concordanței dintre experiment și teorie, folosind eroarea sistematică medie (*biasul*) și limitele de concordanță de 95 % (media ± 1,96·SD).
+- analiza Bland–Altman [[4](#ref-4), [5](#ref-5)] a concordanței dintre experiment și teorie, folosind eroarea sistematică medie (*biasul*) și limitele de concordanță de 95 % (media ± 1,96·SD).
 
 
 ## Rezultatele
@@ -250,7 +279,7 @@ Așadar, cât de bine respectă legile fizicii un senzor care costă sub 2 USD? 
 - **Există o anomalie în jurul valorii de 34–35 °C.** Senzorul produce salturi rectangulare simultane în ambele canale (ΔT = ±2,9 °C, ΔUR = ∓2,0 %), identice ca amplitudine și alternând ca direcție, la aceeași temperatură în toate cele trei sesiuni. Atribui acest comportament unui prag din tabelul intern de calibrare al senzorului.
 - **ESP32 nu este de vină.** Mutarea plăcii în afara cutiei (Sesiunea 3) nu a eliminat salturile și nici nu a redus semnificativ eroarea sistematică, ceea ce indică faptul că principala sursă a abaterii este calibrarea proprie a senzorului.
 
-Contează toate acestea? Depinde la ce vreți să folosiți senzorul. Analizele senzorilor ieftini pentru monitorizarea calității aerului constată în mod repetat că performanța lor depinde de condițiile de funcționare și că este necesară calibrarea în raport cu un instrument de referință [8]. Cu toate acestea, majoritatea sistemelor IoT de monitorizare analizate în [9] au fost instalate fără nicio calibrare. DHT11 nu face excepție. Pentru o stație meteo de hobby sau un proiect de casă inteligentă, o abatere de câteva procente nu este o problemă majoră. Dar nu m-aș baza pe el pentru a verifica, de exemplu, condițiile dintr-o sală de operație, unde standarde precum ANSI/ASHRAE 170 definesc intervalele care trebuie menținute (dacă abaterile mici afectează efectiv pacienții este o altă discuție: un studiu care a analizat 14.519 intervenții chirurgicale nu a găsit o legătură semnificativă cu ratele de infecție [10]). Erorile sistematice măsurate de mine (+3,38 și +5,80 % UR) sunt comparabile cu acuratețea de ±5 % UR promisă de senzor, iar limitele de concordanță depășesc cu mult această valoare.
+Contează toate acestea? Depinde la ce vreți să folosiți senzorul. Analizele senzorilor ieftini pentru monitorizarea calității aerului constată în mod repetat că performanța lor depinde de condițiile de funcționare și că este necesară calibrarea în raport cu un instrument de referință [[8](#ref-8)]. Cu toate acestea, majoritatea sistemelor IoT de monitorizare analizate în [[9](#ref-9)] au fost instalate fără nicio calibrare. DHT11 nu face excepție. Pentru o stație meteo de hobby sau un proiect de casă inteligentă, o abatere de câteva procente nu este o problemă majoră. Dar nu m-aș baza pe el pentru a verifica, de exemplu, condițiile dintr-o sală de operație, unde standarde precum ANSI/ASHRAE 170 definesc intervalele care trebuie menținute (dacă abaterile mici afectează efectiv pacienții este o altă discuție: un studiu care a analizat 14.519 intervenții chirurgicale nu a găsit o legătură semnificativă cu ratele de infecție [[10](#ref-10)]). Erorile sistematice măsurate de mine (+3,38 și +5,80 % UR) sunt comparabile cu acuratețea de ±5 % UR promisă de senzor, iar limitele de concordanță depășesc cu mult această valoare.
 
 Toate acestea trebuie privite ținând cont de limitările menționate mai sus: un singur senzor, o cutie construită acasă și un model teoretic folosit în locul unui instrument de referință.
 
@@ -258,7 +287,7 @@ Toate acestea trebuie privite ținând cont de limitările menționate mai sus: 
 
 Dacă voi reveni vreodată la acest experiment, iată ce mi-ar plăcea să fac:
 
-- **Adăugarea unei referințe.** Repetarea experimentului alături de senzori mai buni, precum DHT22 și SHT31 (±0,3 °C, ±2 % UR), care ar putea servi drept referință internă pentru cuantificarea erorii absolute a DHT11. Și alți cercetători au abordat subiecte similare: Koestoer et al. au propus o metodă simplă de calibrare a măsurătorilor de umiditate ale DHT22 pentru climate tropicale [6], iar Yulizar et al. au comparat DHT11, DHT22 și DS18B20 pentru măsurarea temperaturii, atât în laborator, cât și într-un test de teren de 24 de ore, folosind datele unei stații meteorologice drept referință [7].
+- **Adăugarea unei referințe.** Repetarea experimentului alături de senzori mai buni, precum DHT22 și SHT31 (±0,3 °C, ±2 % UR), care ar putea servi drept referință internă pentru cuantificarea erorii absolute a DHT11. Și alți cercetători au abordat subiecte similare: Koestoer et al. au propus o metodă simplă de calibrare a măsurătorilor de umiditate ale DHT22 pentru climate tropicale [[6](#ref-6)], iar Yulizar et al. au comparat DHT11, DHT22 și DS18B20 pentru măsurarea temperaturii, atât în laborator, cât și într-un test de teren de 24 de ore, folosind datele unei stații meteorologice drept referință [[7](#ref-7)].
 - **Investigarea anomaliei.** Studierea detaliată a intervalului critic 34–36 °C, folosind un control termic activ (de exemplu, încălzire PWM), pentru a determina exact unde se află pragul intern.
 - **Închiderea buclei de control.** Extinderea sistemului într-un controler real de microclimat cu buclă închisă, folosind un ventilator și un element de încălzire.
 - **Urmărirea în timp.** Repetarea sesiunilor pe parcursul mai multor zile pentru a măsura deriva și a afla mai multe despre stabilitatea pe termen lung a senzorului.
@@ -266,18 +295,18 @@ Dacă voi reveni vreodată la acest experiment, iată ce mi-ar plăcea să fac:
 
 ## Referințe
 
-1. O. A. Alduchov and R. E. Eskridge, "Improved Magnus form approximation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 35, no. 4, pp. 601–609, Apr. 1996. doi: [`10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281996%29035%3C0601:IMFAOS%3E2.0.CO;2>)
-2. A. L. Buck, "New equations for computing vapor pressure and enhancement factor," *Journal of Applied Meteorology*, vol. 20, no. 12, pp. 1527–1532, Dec. 1981. doi: [`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2>)
-3. C. F. Bohren and B. A. Albrecht, *Atmospheric Thermodynamics*, 2nd ed. Oxford, UK: Oxford University Press, 2023, ISBN 978-0-19-887270-2.
-4. J. M. Bland and D. G. Altman, "Statistical methods for assessing agreement between two methods of clinical measurement," *The Lancet*, vol. 327, no. 8476, pp. 307–310, Feb. 1986. doi: [10.1016/S0140-6736(86)90837-8](https://doi.org/10.1016/S0140-6736(86)90837-8)
-5. D. Giavarina, "Understanding Bland Altman analysis," *Biochemia Medica*, vol. 25, no. 2, pp. 141–151, Jun. 2015. doi: [10.11613/BM.2015.015](https://doi.org/10.11613/BM.2015.015)
-6. R. A. Koestoer, N. Pancasaputra, I. Roihan, and Harinaldi, "A simple calibration methods of relative humidity sensor DHT22 for tropical climates based on Arduino data acquisition system," in *AIP Conference Proceedings*, vol. 2062, no. 1, art. 020009, Jan. 2019. doi: [10.1063/1.5086556](https://doi.org/10.1063/1.5086556)
-7. D. Yulizar et al., "Performance analysis comparison of DHT11, DHT22 and DS18B20 as temperature measurement," in *Proc. 7th Int. Conf. Science and Science Education (ICSES 2022)*, Advances in Physics Research, vol. 8, pp. 37–45, 2023. doi: [10.2991/978-94-6463-232-3_5](https://doi.org/10.2991/978-94-6463-232-3_5)
-8. F. Karagulian et al., "Review of the performance of low-cost sensors for air quality monitoring," *Atmosphere*, vol. 10, no. 9, art. 506, Aug. 2019. doi: [10.3390/atmos10090506](https://doi.org/10.3390/atmos10090506)
-9. J. Saini, M. Dutta, and G. Marques, "Indoor air quality monitoring systems based on Internet of Things: A systematic review," *International Journal of Environmental Research and Public Health*, vol. 17, no. 14, art. 4942, Jul. 2020. doi: [10.3390/ijerph17144942](https://doi.org/10.3390/ijerph17144942)
-10. J. B. Hammond et al., "The influence of operating room temperature and humidity on surgical site infection: A multisite ACS-NSQIP analysis," *The American Journal of Surgery*, vol. 226, no. 6, pp. 840–844, Dec. 2023. doi: [10.1016/j.amjsurg.2023.06.039](https://doi.org/10.1016/j.amjsurg.2023.06.039)
-11. F. W. Murray, "On the computation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 6, no. 1, pp. 203–204, Feb. 1967. doi: [`10.1175/1520-0450(1967)006<0203:OTCOSV>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281967%29006%3C0203:OTCOSV%3E2.0.CO;2>)
-12. O. Tetens, "Über einige meteorologische Begriffe," *Zeitschrift für Geophysik*, vol. 6, pp. 297–309, 1930.
+1. <a id="ref-1" name="ref-1"></a>O. A. Alduchov and R. E. Eskridge, "Improved Magnus form approximation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 35, no. 4, pp. 601–609, Apr. 1996. doi: [`10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281996%29035%3C0601:IMFAOS%3E2.0.CO;2>)
+2. <a id="ref-2" name="ref-2"></a>A. L. Buck, "New equations for computing vapor pressure and enhancement factor," *Journal of Applied Meteorology*, vol. 20, no. 12, pp. 1527–1532, Dec. 1981. doi: [`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2>)
+3. <a id="ref-3" name="ref-3"></a>C. F. Bohren and B. A. Albrecht, *Atmospheric Thermodynamics*, 2nd ed. Oxford, UK: Oxford University Press, 2023, ISBN 978-0-19-887270-2.
+4. <a id="ref-4" name="ref-4"></a>J. M. Bland and D. G. Altman, "Statistical methods for assessing agreement between two methods of clinical measurement," *The Lancet*, vol. 327, no. 8476, pp. 307–310, Feb. 1986. doi: [10.1016/S0140-6736(86)90837-8](https://doi.org/10.1016/S0140-6736(86)90837-8)
+5. <a id="ref-5" name="ref-5"></a>D. Giavarina, "Understanding Bland Altman analysis," *Biochemia Medica*, vol. 25, no. 2, pp. 141–151, Jun. 2015. doi: [10.11613/BM.2015.015](https://doi.org/10.11613/BM.2015.015)
+6. <a id="ref-6" name="ref-6"></a>R. A. Koestoer, N. Pancasaputra, I. Roihan, and Harinaldi, "A simple calibration methods of relative humidity sensor DHT22 for tropical climates based on Arduino data acquisition system," in *AIP Conference Proceedings*, vol. 2062, no. 1, art. 020009, Jan. 2019. doi: [10.1063/1.5086556](https://doi.org/10.1063/1.5086556)
+7. <a id="ref-7" name="ref-7"></a>D. Yulizar et al., "Performance analysis comparison of DHT11, DHT22 and DS18B20 as temperature measurement," in *Proc. 7th Int. Conf. Science and Science Education (ICSES 2022)*, Advances in Physics Research, vol. 8, pp. 37–45, 2023. doi: [10.2991/978-94-6463-232-3_5](https://doi.org/10.2991/978-94-6463-232-3_5)
+8. <a id="ref-8" name="ref-8"></a>F. Karagulian et al., "Review of the performance of low-cost sensors for air quality monitoring," *Atmosphere*, vol. 10, no. 9, art. 506, Aug. 2019. doi: [10.3390/atmos10090506](https://doi.org/10.3390/atmos10090506)
+9. <a id="ref-9" name="ref-9"></a>J. Saini, M. Dutta, and G. Marques, "Indoor air quality monitoring systems based on Internet of Things: A systematic review," *International Journal of Environmental Research and Public Health*, vol. 17, no. 14, art. 4942, Jul. 2020. doi: [10.3390/ijerph17144942](https://doi.org/10.3390/ijerph17144942)
+10. <a id="ref-10" name="ref-10"></a>J. B. Hammond et al., "The influence of operating room temperature and humidity on surgical site infection: A multisite ACS-NSQIP analysis," *The American Journal of Surgery*, vol. 226, no. 6, pp. 840–844, Dec. 2023. doi: [10.1016/j.amjsurg.2023.06.039](https://doi.org/10.1016/j.amjsurg.2023.06.039)
+11. <a id="ref-11" name="ref-11"></a>F. W. Murray, "On the computation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 6, no. 1, pp. 203–204, Feb. 1967. doi: [`10.1175/1520-0450(1967)006<0203:OTCOSV>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281967%29006%3C0203:OTCOSV%3E2.0.CO;2>)
+12. <a id="ref-12" name="ref-12"></a>O. Tetens, "Über einige meteorologische Begriffe," *Zeitschrift für Geophysik*, vol. 6, pp. 297–309, 1930.
 
 
 ## Mențiuni

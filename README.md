@@ -4,6 +4,33 @@ English · [Română](README.ro.md)
 
 How well does a sub-$2 DHT11 temperature/humidity sensor follow physics? I tested the accuracy of this DHT11 sensor with an ESP32 board with nothing but a shoebox, the power of the sun and a sprinkle of data science. For $2, this sensor is pretty accurate, although it does have a flaw, which will be covered below.
 
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [TL; DR](#tl-dr)
+- [Repository contents](#repository-contents)
+- [What is the Psychrometric relation?](#what-is-the-psychrometric-relation)
+- [The Sensor (DHT11)](#the-sensor-dht11)
+- [The Experiment (Methodology and equipment)](#the-experiment-methodology-and-equipment)
+  - [The Setup](#the-setup)
+  - [The Heat Source](#the-heat-source)
+  - [The Program](#the-program)
+  - [The Data](#the-data)
+  - [The Three Sessions](#the-three-sessions)
+  - [The Statistical Analysis](#the-statistical-analysis)
+- [The Results](#the-results)
+  - [Session 1 (Run 1)](#session-1-run-1)
+  - [Session 2 (Run 2): The Main Session](#session-2-run-2-the-main-session)
+  - [Session 3 (Run 3): The Board and the Mystery Jumps](#session-3-run-3-the-board-and-the-mystery-jumps)
+  - [Comparing the Sessions](#comparing-the-sessions)
+- [Limitations](#limitations)
+- [Conclusions](#conclusions)
+  - [Future Work](#future-work)
+- [References](#references)
+- [Disclaimers](#disclaimers)
+
+</details>
+
 ## TL; DR
 
 - The DHT11 tracks the theoretical trend very well (R² ≈ 0.95 in Sessions 1 and 2), but **reads systematically high**: mean residual +3.38 % RH (Session 1) and +5.80 % RH (Session 2), with Bland–Altman limits of agreement entirely above zero.
@@ -27,17 +54,17 @@ How well does a sub-$2 DHT11 temperature/humidity sensor follow physics? I teste
 
 In very simple terms, the Psychrometric relation describes the relationship between _humidity_ and _temperature_.
 
-Air always carries some water vapour, but there is a limit to how much it can hold, and that limit depends heavily on the temperature: warm air can hold far more vapour than cold air. The limit is called the *saturation vapour pressure*, $e_{sat}(T)$, and it grows exponentially with temperature (that's the Clausius–Clapeyron relation, derived properly in [3]). What a humidity sensor reports is the *relative* humidity (RH): how much vapour is actually in the air ($e$), as a percentage of that limit:
+Air always carries some water vapour, but there is a limit to how much it can hold, and that limit depends heavily on the temperature: warm air can hold far more vapour than cold air. The limit is called the *saturation vapour pressure*, $e_{sat}(T)$, and it grows exponentially with temperature (that's the Clausius–Clapeyron relation, derived properly in [[3](#ref-3)]). What a humidity sensor reports is the *relative* humidity (RH): how much vapour is actually in the air ($e$), as a percentage of that limit:
 
 $$
 \mathrm{RH} = 100 \cdot \frac{e}{e_{sat}(T)} \quad [\%]
 $$
 
-Now picture a sealed box. No moisture gets in or out, so $e$ stays the same, but when the box heats up the limit $e_{sat}(T)$ shoots up. The air holds exactly as much water as before, but it could hold a lot more, so it ends up "emptier". There is no simple exact formula for $e_{sat}(T)$, so in practice it is calculated with empirical approximations. Buck's equations [2], the Magnus formula in the improved form of Alduchov and Eskridge [1] and the Tetens equation used below are popular ones, and all of them stay within about 0.3 % of the exact value between 0 and 50 °C.
+Now picture a sealed box. No moisture gets in or out, so $e$ stays the same, but when the box heats up the limit $e_{sat}(T)$ shoots up. The air holds exactly as much water as before, but it could hold a lot more, so it ends up "emptier". There is no simple exact formula for $e_{sat}(T)$, so in practice it is calculated with empirical approximations. Buck's equations [[2](#ref-2)], the Magnus formula in the improved form of Alduchov and Eskridge [[1](#ref-1)] and the Tetens equation used below are popular ones, and all of them stay within about 0.3 % of the exact value between 0 and 50 °C.
 
 In other words, as the temperature increases, the measured relative humidity should go down.
 
-The theoretical baseline assumes conservation of absolute humidity in the sealed chamber. The saturation vapour pressure of water at temperature *T* (°C) is computed with the Tetens equation [12], in the form given by Murray [11] (rewritten here for T in °C):
+The theoretical baseline assumes conservation of absolute humidity in the sealed chamber. The saturation vapour pressure of water at temperature *T* (°C) is computed with the Tetens equation [[12](#ref-12)], in the form given by Murray [[11](#ref-11)] (rewritten here for T in °C):
 
 $$
 e_{sat}(T) = 6.1078 \cdot \exp\left(\frac{17.27\,T}{T + 237.3}\right) \quad [\mathrm{hPa}]
@@ -76,7 +103,9 @@ Conceptually, this experiment is very simple: find a way to gradually bring up t
 
 The sensor was held in two boxes: a smaller plastic box, in order to act as the sealed environment, which was then placed in a black cardboard box, in order to maximise the amount of heating received by the sun. It's not an ideal setup, to be fair, but it's the best setup with what I had available at the moment.
 
-![Experimental setup](images/fig0_setup.png)
+<p align="center">
+  <img src="images/fig0_setup.png" alt="ESP32 web interface">
+</p>
 
 *Figure 0. The experimental setup.*
 
@@ -125,7 +154,7 @@ The analysis includes:
 - the Pearson correlation coefficient (*r*) with its p-value;
 - RMSE of the measurements against the theoretical curve, as a percentage;
 - a one-sample t-test on the residuals, with H₀: μ<sub>residual</sub> = 0, to test for systematic bias;
-- Bland–Altman analysis [4, 5] of agreement between experiment and theory, using the mean bias and the 95 % limits of agreement (mean ± 1.96·SD).
+- Bland–Altman analysis [[4](#ref-4), [5](#ref-5)] of agreement between experiment and theory, using the mean bias and the 95 % limits of agreement (mean ± 1.96·SD).
 
 
 ## The Results
@@ -249,7 +278,7 @@ So, how well does a sub-$2 sensor follow the physics? Pretty well, with a few ca
 - **There's a glitch at about 34–35 °C.** The sensor produces simultaneous rectangular jumps in both channels (ΔT = ±2.9 °C, ΔRH = ∓2.0 %), identical in size and alternating in direction, at the same temperature in all three sessions. I attribute it to a threshold in the sensor's internal calibration table.
 - **It isn't the ESP32.** Moving the board outside the box (Session 3) neither removed the jumps nor significantly reduced the bias, which points to the sensor's own calibration as the main source of the deviation.
 
-Does any of this matter? That depends on what you want to use it for. Reviews of low-cost air-quality sensors keep finding that their performance depends on the operating conditions and that they need calibrating against a reference [8], yet most of the IoT monitoring systems surveyed in [9] were deployed without any calibration. The DHT11 is no exception. For a hobby weather station or a smart house project, being off by a few percent is no big deal. But I wouldn't trust it to verify something like operating-room conditions, where standards such as ANSI/ASHRAE 170 define the ranges to maintain (whether small deviations actually harm patients is another matter: a study of 14,519 operations found no significant link to infection rates [10]). The biases I measured (+3.38 and +5.80 % RH) are comparable to the ±5 % RH accuracy the sensor promises, and the limits of agreement reach well beyond it.
+Does any of this matter? That depends on what you want to use it for. Reviews of low-cost air-quality sensors keep finding that their performance depends on the operating conditions and that they need calibrating against a reference [[8](#ref-8)], yet most of the IoT monitoring systems surveyed in [[9](#ref-9)] were deployed without any calibration. The DHT11 is no exception. For a hobby weather station or a smart house project, being off by a few percent is no big deal. But I wouldn't trust it to verify something like operating-room conditions, where standards such as ANSI/ASHRAE 170 define the ranges to maintain (whether small deviations actually harm patients is another matter: a study of 14,519 operations found no significant link to infection rates [[10](#ref-10)]). The biases I measured (+3.38 and +5.80 % RH) are comparable to the ±5 % RH accuracy the sensor promises, and the limits of agreement reach well beyond it.
 
 All of this comes with the caveats above: one sensor, one homemade box, and a theoretical model standing in for a reference instrument.
 
@@ -257,7 +286,7 @@ All of this comes with the caveats above: one sensor, one homemade box, and a th
 
 If I ever come back to this experiment, here's what I'd like to do:
 
-- **Add a reference.** Repeat the experiment next to better sensors such as the DHT22 and the SHT31 (±0.3 °C, ±2 % RH), which could act as an internal reference to quantify the DHT11's absolute error. Others have done related work: Koestoer et al. proposed a simple calibration method for the DHT22's humidity readings in tropical climates [6], and Yulizar et al. compared the DHT11, DHT22 and DS18B20 for temperature, in the lab and in a 24-hour field test against weather-station data [7].
+- **Add a reference.** Repeat the experiment next to better sensors such as the DHT22 and the SHT31 (±0.3 °C, ±2 % RH), which could act as an internal reference to quantify the DHT11's absolute error. Others have done related work: Koestoer et al. proposed a simple calibration method for the DHT22's humidity readings in tropical climates [[6](#ref-6)], and Yulizar et al. compared the DHT11, DHT22 and DS18B20 for temperature, in the lab and in a 24-hour field test against weather-station data [[7](#ref-7)].
 - **Poke at the glitch.** Study the critical 34–36 °C range in detail with active thermal control (PWM heating, for example) to pin down exactly where that internal threshold sits.
 - **Close the loop.** Extend the system into a real closed-loop microclimate controller, with a fan and a heating element.
 - **Watch it over time.** Repeat the sessions over several days to measure drift and learn about the sensor's long-term stability.
@@ -265,18 +294,18 @@ If I ever come back to this experiment, here's what I'd like to do:
 
 ## References
 
-1. O. A. Alduchov and R. E. Eskridge, "Improved Magnus form approximation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 35, no. 4, pp. 601–609, Apr. 1996. doi: [`10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281996%29035%3C0601:IMFAOS%3E2.0.CO;2>)
-2. A. L. Buck, "New equations for computing vapor pressure and enhancement factor," *Journal of Applied Meteorology*, vol. 20, no. 12, pp. 1527–1532, Dec. 1981. doi: [`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2>)
-3. C. F. Bohren and B. A. Albrecht, *Atmospheric Thermodynamics*, 2nd ed. Oxford, UK: Oxford University Press, 2023, ISBN 978-0-19-887270-2.
-4. J. M. Bland and D. G. Altman, "Statistical methods for assessing agreement between two methods of clinical measurement," *The Lancet*, vol. 327, no. 8476, pp. 307–310, Feb. 1986. doi: [10.1016/S0140-6736(86)90837-8](https://doi.org/10.1016/S0140-6736(86)90837-8)
-5. D. Giavarina, "Understanding Bland Altman analysis," *Biochemia Medica*, vol. 25, no. 2, pp. 141–151, Jun. 2015. doi: [10.11613/BM.2015.015](https://doi.org/10.11613/BM.2015.015)
-6. R. A. Koestoer, N. Pancasaputra, I. Roihan, and Harinaldi, "A simple calibration methods of relative humidity sensor DHT22 for tropical climates based on Arduino data acquisition system," in *AIP Conference Proceedings*, vol. 2062, no. 1, art. 020009, Jan. 2019. doi: [10.1063/1.5086556](https://doi.org/10.1063/1.5086556)
-7. D. Yulizar et al., "Performance analysis comparison of DHT11, DHT22 and DS18B20 as temperature measurement," in *Proc. 7th Int. Conf. Science and Science Education (ICSES 2022)*, Advances in Physics Research, vol. 8, pp. 37–45, 2023. doi: [10.2991/978-94-6463-232-3_5](https://doi.org/10.2991/978-94-6463-232-3_5)
-8. F. Karagulian et al., "Review of the performance of low-cost sensors for air quality monitoring," *Atmosphere*, vol. 10, no. 9, art. 506, Aug. 2019. doi: [10.3390/atmos10090506](https://doi.org/10.3390/atmos10090506)
-9. J. Saini, M. Dutta, and G. Marques, "Indoor air quality monitoring systems based on Internet of Things: A systematic review," *International Journal of Environmental Research and Public Health*, vol. 17, no. 14, art. 4942, Jul. 2020. doi: [10.3390/ijerph17144942](https://doi.org/10.3390/ijerph17144942)
-10. J. B. Hammond et al., "The influence of operating room temperature and humidity on surgical site infection: A multisite ACS-NSQIP analysis," *The American Journal of Surgery*, vol. 226, no. 6, pp. 840–844, Dec. 2023. doi: [10.1016/j.amjsurg.2023.06.039](https://doi.org/10.1016/j.amjsurg.2023.06.039)
-11. F. W. Murray, "On the computation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 6, no. 1, pp. 203–204, Feb. 1967. doi: [`10.1175/1520-0450(1967)006<0203:OTCOSV>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281967%29006%3C0203:OTCOSV%3E2.0.CO;2>)
-12. O. Tetens, "Über einige meteorologische Begriffe," *Zeitschrift für Geophysik*, vol. 6, pp. 297–309, 1930.
+1. <a id="ref-1" name="ref-1"></a>O. A. Alduchov and R. E. Eskridge, "Improved Magnus form approximation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 35, no. 4, pp. 601–609, Apr. 1996. doi: [`10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281996%29035%3C0601:IMFAOS%3E2.0.CO;2>)
+2. <a id="ref-2" name="ref-2"></a>A. L. Buck, "New equations for computing vapor pressure and enhancement factor," *Journal of Applied Meteorology*, vol. 20, no. 12, pp. 1527–1532, Dec. 1981. doi: [`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2>)
+3. <a id="ref-3" name="ref-3"></a>C. F. Bohren and B. A. Albrecht, *Atmospheric Thermodynamics*, 2nd ed. Oxford, UK: Oxford University Press, 2023, ISBN 978-0-19-887270-2.
+4. <a id="ref-4" name="ref-4"></a>J. M. Bland and D. G. Altman, "Statistical methods for assessing agreement between two methods of clinical measurement," *The Lancet*, vol. 327, no. 8476, pp. 307–310, Feb. 1986. doi: [10.1016/S0140-6736(86)90837-8](https://doi.org/10.1016/S0140-6736(86)90837-8)
+5. <a id="ref-5" name="ref-5"></a>D. Giavarina, "Understanding Bland Altman analysis," *Biochemia Medica*, vol. 25, no. 2, pp. 141–151, Jun. 2015. doi: [10.11613/BM.2015.015](https://doi.org/10.11613/BM.2015.015)
+6. <a id="ref-6" name="ref-6"></a>R. A. Koestoer, N. Pancasaputra, I. Roihan, and Harinaldi, "A simple calibration methods of relative humidity sensor DHT22 for tropical climates based on Arduino data acquisition system," in *AIP Conference Proceedings*, vol. 2062, no. 1, art. 020009, Jan. 2019. doi: [10.1063/1.5086556](https://doi.org/10.1063/1.5086556)
+7. <a id="ref-7" name="ref-7"></a>D. Yulizar et al., "Performance analysis comparison of DHT11, DHT22 and DS18B20 as temperature measurement," in *Proc. 7th Int. Conf. Science and Science Education (ICSES 2022)*, Advances in Physics Research, vol. 8, pp. 37–45, 2023. doi: [10.2991/978-94-6463-232-3_5](https://doi.org/10.2991/978-94-6463-232-3_5)
+8. <a id="ref-8" name="ref-8"></a>F. Karagulian et al., "Review of the performance of low-cost sensors for air quality monitoring," *Atmosphere*, vol. 10, no. 9, art. 506, Aug. 2019. doi: [10.3390/atmos10090506](https://doi.org/10.3390/atmos10090506)
+9. <a id="ref-9" name="ref-9"></a>J. Saini, M. Dutta, and G. Marques, "Indoor air quality monitoring systems based on Internet of Things: A systematic review," *International Journal of Environmental Research and Public Health*, vol. 17, no. 14, art. 4942, Jul. 2020. doi: [10.3390/ijerph17144942](https://doi.org/10.3390/ijerph17144942)
+10. <a id="ref-10" name="ref-10"></a>J. B. Hammond et al., "The influence of operating room temperature and humidity on surgical site infection: A multisite ACS-NSQIP analysis," *The American Journal of Surgery*, vol. 226, no. 6, pp. 840–844, Dec. 2023. doi: [10.1016/j.amjsurg.2023.06.039](https://doi.org/10.1016/j.amjsurg.2023.06.039)
+11. <a id="ref-11" name="ref-11"></a>F. W. Murray, "On the computation of saturation vapor pressure," *Journal of Applied Meteorology*, vol. 6, no. 1, pp. 203–204, Feb. 1967. doi: [`10.1175/1520-0450(1967)006<0203:OTCOSV>2.0.CO;2`](<https://doi.org/10.1175/1520-0450%281967%29006%3C0203:OTCOSV%3E2.0.CO;2>)
+12. <a id="ref-12" name="ref-12"></a>O. Tetens, "Über einige meteorologische Begriffe," *Zeitschrift für Geophysik*, vol. 6, pp. 297–309, 1930.
 
 
 ## Disclaimers
