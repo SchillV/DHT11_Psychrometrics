@@ -57,7 +57,7 @@ Pe scurt, relația psihrometrică descrie legătura dintre _umiditate_ și _temp
 Aerul conține întotdeauna o anumită cantitate de vapori de apă, dar există o limită a cantității pe care o poate reține, iar această limită depinde foarte mult de temperatură: aerul cald poate reține mult mai mulți vapori decât cel rece. Limita se numește *presiunea de saturație a vaporilor*, $e_{sat}(T)$, și crește exponențial odată cu temperatura (aceasta este relația Clausius–Clapeyron, dedusă riguros în [[3](#ref-3)]). Ceea ce raportează un senzor de umiditate este umiditatea *relativă* (UR): cantitatea de vapori aflată efectiv în aer ($e$), exprimată ca procent din acea limită:
 
 $$
-\mathrm{UR} = 100 \cdot \frac{e}{e_{sat}(T)} \quad [\%]
+\mathrm{UR} = 100 \cdot \frac{e}{e_{sat}(T)} \quad [\mathrm{Procent}]
 $$
 
 Acum imaginați-vă o cutie sigilată. Nu intră și nu iese umezeală, așa că $e$ rămâne constant, dar, pe măsură ce cutia se încălzește, limita $e_{sat}(T)$ crește rapid. Aerul conține exact aceeași cantitate de apă ca înainte, dar ar putea reține mult mai multă, așa că ajunge să fie „mai gol”. Nu există o formulă exactă și simplă pentru $e_{sat}(T)$, astfel că, în practică, valoarea se calculează folosind aproximații empirice. Ecuațiile lui Buck [[2](#ref-2)], formula Magnus în forma îmbunătățită de Alduchov și Eskridge [[1](#ref-1)] și ecuația Tetens, folosită mai jos, sunt metode cunoscute, iar toate se abat cu aproximativ cel mult 0,3 % de la valoarea exactă în intervalul 0–50 °C.

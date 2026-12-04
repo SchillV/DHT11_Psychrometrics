@@ -57,7 +57,7 @@ In very simple terms, the Psychrometric relation describes the relationship betw
 Air always carries some water vapour, but there is a limit to how much it can hold, and that limit depends heavily on the temperature: warm air can hold far more vapour than cold air. The limit is called the *saturation vapour pressure*, $e_{sat}(T)$, and it grows exponentially with temperature (that's the Clausius–Clapeyron relation, derived properly in [[3](#ref-3)]). What a humidity sensor reports is the *relative* humidity (RH): how much vapour is actually in the air ($e$), as a percentage of that limit:
 
 $$
-\mathrm{RH} = 100 \cdot \frac{e}{e_{sat}(T)} \quad [\%]
+\mathrm{RH} = 100 \cdot \frac{e}{e_{sat}(T)} \quad [\mathrm{Percent}]
 $$
 
 Now picture a sealed box. No moisture gets in or out, so $e$ stays the same, but when the box heats up the limit $e_{sat}(T)$ shoots up. The air holds exactly as much water as before, but it could hold a lot more, so it ends up "emptier". There is no simple exact formula for $e_{sat}(T)$, so in practice it is calculated with empirical approximations. Buck's equations [[2](#ref-2)], the Magnus formula in the improved form of Alduchov and Eskridge [[1](#ref-1)] and the Tetens equation used below are popular ones, and all of them stay within about 0.3 % of the exact value between 0 and 50 °C.
